@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Calculator</title>
+    <!-- Favicon: Calculator icon in the browser tab -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill='white' d='M25 5L75 5C88.807 5 99 15.193 99 29V95C99 97.209 97.209 99 95 99H5C2.791 99 1 97.209 1 95V29C1 15.193 11.193 5 25 5ZM19 23H81V63H19V23Z'/><path fill='%231E40AF' d='M19 23H81V63H19V23Z'/><path fill='white' d='M25 68H45V88H25V68Z'/><path fill='white' d='M55 68H75V88H55V68Z'/><path fill='white' d='M25 68H45V88H25V68Z'/><path fill='white' d='M55 68H75V88H55V68Z'/><circle cx='35' cy='78' r='5' fill='black'/><circle cx='65' cy='78' r='5' fill='black'/></svg>">
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c; /* Dark background */
+        }
+        .theme-swatch {
+            width: 3rem;
+            height: 3rem;
+            cursor: pointer;
+            border-radius: 9999px;
+            border: 2px solid transparent;
+            transition: all 0.2s ease-in-out;
+        }
+        .theme-swatch:hover {
+            transform: scale(1.1);
+        }
+        .theme-swatch.active {
+            border-color: white;
+            transform: scale(1.1);
+        }
+        .theme-menu {
+            transition: opacity 0.3s ease-in-out;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .theme-menu.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 bg-gray-900 transition-colors duration-300 ease-in-out" data-theme="blue">
+
+    <div class="calculator-container bg-gray-800 p-6 rounded-3xl shadow-2xl w-full max-w-sm mb-48 relative transition-colors duration-300 ease-in-out">
+        
+        <!-- Top bar with Title and Theme Button -->
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center">
+                <img src="https://placehold.co/100x100/1E40AF/FFFFFF?text=%CE%A3" alt="Calculator Icon" class="rounded-full w-24 h-24 mr-4 shadow-lg">
+                <h1 class="text-3xl font-bold text-white">Math Calculator</h1>
+            </div>
+            
+            <!-- Theme Customization Button -->
+            <button id="theme-btn" class="text-white hover:text-gray-300 transition-colors duration-300 ease-in-out transform hover:scale-110 active:scale-95">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414L5.586 7H4a1 1 0 000 2h1.586l-3.293 3.293a1 1 0 001.414 1.414L7 11.414V13a1 1 0 002 0v-1.586l3.293 3.293a1 1 0 001.414-1.414L11.414 9H13a1 1 0 000-2h-1.586l3.293-3.293a1 1 0 10-1.414-1.414L9 8.586V7a1 1 0 00-2 0v1.586L3.707 2.293zM8 15a7 7 0 100-14 7 7 0 000 14z" clip-rule="evenodd" />
+                </svg>
+            </button>
+        </div>
+        
+        <!-- Theme Customization Menu -->
+        <div id="theme-menu" class="theme-menu absolute right-4 top-24 bg-gray-700 p-4 rounded-xl shadow-lg flex flex-col items-center gap-3 z-10 hidden">
+            <p class="text-white text-sm font-semibold mb-2">Choose a theme:</p>
+            <div class="grid grid-cols-4 gap-2">
+                <button class="theme-swatch bg-blue-500" data-theme="blue" title="Blue"></button>
+                <button class="theme-swatch bg-red-500" data-theme="red" title="Red"></button>
+                <button class="theme-swatch bg-green-500" data-theme="green" title="Green"></button>
+                <button class="theme-swatch bg-yellow-500" data-theme="yellow" title="Yellow"></button>
+                <button class="theme-swatch bg-purple-500" data-theme="purple" title="Purple"></button>
+                <button class="theme-swatch bg-pink-500" data-theme="pink" title="Pink"></button>
+                <button class="theme-swatch bg-teal-500" data-theme="teal" title="Teal"></button>
+                <button class="theme-swatch bg-orange-500" data-theme="orange" title="Orange"></button>
+                <!-- New multi-color themes -->
+                <button class="theme-swatch bg-gradient-to-br from-yellow-400 via-orange-500 to-red-600" data-theme="mustard" title="Mustard"></button>
+                <button class="theme-swatch bg-gradient-to-br from-blue-500 via-teal-500 to-green-500" data-theme="ocean" title="Ocean"></button>
+                <button class="theme-swatch bg-gradient-to-br from-pink-500 via-orange-500 to-purple-600" data-theme="sunset" title="Sunset"></button>
+                <button class="theme-swatch bg-gradient-to-br from-green-700 via-lime-600 to-green-900" data-theme="forest" title="Forest"></button>
+                <!-- More new themes -->
+                <button class="theme-swatch bg-gradient-to-br from-gray-900 via-gray-700 to-gray-500" data-theme="monochrome" title="Monochrome"></button>
+                <button class="theme-swatch bg-gradient-to-br from-amber-900 via-yellow-700 to-red-900" data-theme="vintage" title="Vintage"></button>
+                <button class="theme-swatch bg-gradient-to-br from-lime-400 via-cyan-400 to-fuchsia-500" data-theme="tropical" title="Tropical"></button>
+                <button class="theme-swatch bg-gradient-to-br from-red-800 via-red-600 to-black" data-theme="magma" title="Magma"></button>
+            </div>
+            <button class="text-white hover:underline mt-2 text-sm" onclick="document.getElementById('theme-menu').classList.toggle('hidden');">Close</button>
+        </div>
+
+        <!-- Main Menu View -->
+        <div id="main-menu" class="view">
+            <h2 class="text-2xl font-bold text-center text-white mb-6">Choose a Calculator</h2>
+            <div class="grid grid-cols-1 gap-4">
+                <button class="menu-btn btn primary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform" data-target="basic-ops">Basic Operations</button>
+                <button class="menu-btn btn primary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform" data-target="exponents">Exponents & Roots</button>
+                <button class="menu-btn btn primary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform" data-target="algebra">Simple Algebra</button>
+                <button class="menu-btn btn primary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform" data-target="proportions">Direct & Inverse</button>
+                <button class="menu-btn btn primary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform" data-target="number-systems">Number Systems</button>
+                <button class="menu-btn btn primary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform" data-target="3d-calculator">3D Calculator</button>
+            </div>
+        </div>
+
+        <!-- Basic Operations View -->
+        <div id="basic-ops" class="view hidden">
+            <h1 class="text-3xl font-bold text-center text-white mb-4">Basic Operations</h1>
+            <div class="text-right text-gray-400 text-sm mb-1 h-4" id="basic-prev-expression"></div>
+            <div id="basic-display" class="bg-gray-700 text-white text-4xl font-bold py-4 px-4 rounded-xl mb-4 shadow-inner overflow-hidden whitespace-nowrap overflow-x-auto" style="direction: rtl;">0</div>
+            <div class="grid grid-cols-4 gap-3">
+                <button class="basic-btn btn secondary-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="(">(</button>
+                <button class="basic-btn btn secondary-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value=")">)</button>
+                <button class="basic-btn btn tertiary-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="C">C</button>
+                <button class="basic-btn btn quaternary-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="/">/</button>
+                <button class="basic-btn btn display-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="7">7</button>
+                <button class="basic-btn btn display-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="8">8</button>
+                <button class="basic-btn btn display-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="9">9</button>
+                <button class="basic-btn btn quaternary-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="*">*</button>
+                <button class="basic-btn btn display-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="4">4</button>
+                <button class="basic-btn btn display-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="5">5</button>
+                <button class="basic-btn btn display-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="6">6</button>
+                <button class="basic-btn btn quaternary-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="-">-</button>
+                <button class="basic-btn btn display-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="1">1</button>
+                <button class="basic-btn btn display-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="2">2</button>
+                <button class="basic-btn btn display-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="3">3</button>
+                <button class="basic-btn btn quaternary-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="+">+</button>
+                <button class="basic-btn btn col-span-2 display-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="0">0</button>
+                <button class="basic-btn btn display-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value=".">.</button>
+                <button class="basic-btn btn primary-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform" data-value="=">=</button>
+                <button class="back-btn btn secondary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform col-span-4 mt-4">Back to Menu</button>
+            </div>
+        </div>
+
+        <!-- Exponents & Roots View -->
+        <div id="exponents" class="view hidden">
+            <h1 class="text-3xl font-bold text-center text-white mb-4">Exponents & Roots</h1>
+            <div class="text-right text-gray-400 text-sm mb-1 h-4" id="exp-prev-expression"></div>
+            <div id="exp-display" class="bg-gray-700 text-white text-4xl font-bold py-4 px-4 rounded-xl mb-4 shadow-inner transition-colors duration-300 ease-in-out">0</div>
+            <div class="flex flex-col gap-3">
+                <input type="number" id="base-input" placeholder="Base" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                <input type="number" id="power-input" placeholder="Exponent" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                <button id="calc-exp-btn" class="btn primary-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform">Calculate Exponent</button>
+                <hr class="my-4 border-gray-600">
+                <input type="number" id="number-input-root" placeholder="Number" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                <input type="number" id="root-input" placeholder="Root (e.g., 3 for cube root)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                <button id="calc-nth-root-btn" class="btn primary-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform">Calculate Nth Root</button>
+                <button class="back-btn btn secondary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform mt-4">Back to Menu</button>
+            </div>
+        </div>
+
+        <!-- Simple Algebra View -->
+        <div id="algebra" class="view hidden">
+            <h1 class="text-3xl font-bold text-center text-white mb-4">Simple Algebra</h1>
+            <p class="text-center text-gray-400 mb-4">Enter a linear equation to solve for a variable, e.g., "2x + 5 = 15"</p>
+            <div class="flex flex-col gap-3">
+                <input type="text" id="algebra-input" placeholder="Enter equation (e.g., 2x + 5 = 15)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-lg font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                <button id="solve-algebra-btn" class="btn primary-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform">Solve for Variable</button>
+                <div id="algebra-result" class="bg-gray-700 text-white text-3xl font-bold py-4 px-4 rounded-xl text-center shadow-inner mt-4 transition-colors duration-300 ease-in-out">Result:</div>
+                <button class="back-btn btn secondary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform mt-4">Back to Menu</button>
+            </div>
+        </div>
+
+        <!-- Direct & Inverse Proportions View -->
+        <div id="proportions" class="view hidden">
+            <h1 class="text-3xl font-bold text-center text-white mb-4">Direct & Inverse Proportions</h1>
+            <p class="text-center text-gray-400 mb-4">Enter three values to find the fourth.</p>
+            <div class="flex flex-col gap-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="number" id="prop-a-input" placeholder="Value A" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                    <input type="number" id="prop-b-input" placeholder="Value B" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="number" id="prop-c-input" placeholder="Value C" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                    <input type="number" id="prop-d-input" placeholder="Value D (leave blank for unknown)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="calc-direct-btn" class="btn primary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform">Calculate Direct</button>
+                    <button id="calc-inverse-btn" class="btn primary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform">Calculate Inverse</button>
+                </div>
+                <div id="proportion-result" class="bg-gray-700 text-white text-3xl font-bold py-4 px-4 rounded-xl text-center shadow-inner mt-4 transition-colors duration-300 ease-in-out">Result:</div>
+
+                <hr class="my-6 border-gray-600">
+                
+                <h2 class="text-2xl font-bold text-center text-white mb-4">Find Constant of Proportionality ($k$)</h2>
+                <p class="text-center text-gray-400 mb-4">Enter a pair of values ($x, y$) to find $k$.</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="number" id="k-x-input" placeholder="Value x" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                    <input type="number" id="k-y-input" placeholder="Value y" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                </div>
+                <div class="grid grid-cols-2 gap-3 mt-3">
+                    <button id="calc-k-direct-btn" class="btn primary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform">Find k (Direct)</button>
+                    <button id="calc-k-inverse-btn" class="btn primary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform">Find k (Inverse)</button>
+                </div>
+                <div id="k-result" class="bg-gray-700 text-white text-3xl font-bold py-4 px-4 rounded-xl text-center shadow-inner mt-4 transition-colors duration-300 ease-in-out">Result: $k = ?$</div>
+                <button class="back-btn btn secondary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform mt-4 col-span-2">Back to Menu</button>
+            </div>
+        </div>
+
+        <!-- Number Systems View -->
+        <div id="number-systems" class="view hidden">
+            <h1 class="text-3xl font-bold text-center text-white mb-4">Number Systems</h1>
+            <p class="text-center text-gray-400 mb-4">Enter a number to see its classification.</p>
+            <div class="flex flex-col gap-3">
+                <input type="text" id="num-system-input" placeholder="Enter a number (e.g., 5, 0, -3, 3.14)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                <button id="classify-num-btn" class="btn primary-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform">Classify Number</button>
+                <div id="num-system-result" class="bg-gray-700 text-white text-lg py-4 px-4 rounded-xl shadow-inner mt-4 transition-colors duration-300 ease-in-out">
+                    <h3 class="font-bold text-xl mb-2">Classification:</h3>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li id="is-natural" class="hidden">Natural Number</li>
+                        <li id="is-whole" class="hidden">Whole Number</li>
+                        <li id="is-integer" class="hidden">Integer</li>
+                        <li id="is-rational" class="hidden">Rational Number</li>
+                        <li id="is-irrational" class="hidden">Irrational Number</li>
+                        <li>All numbers are **Real Numbers**</li>
+                    </ul>
+                </div>
+                <button class="back-btn btn secondary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform mt-4">Back to Menu</button>
+            </div>
+        </div>
+        
+        <!-- 3D Calculator View -->
+        <div id="3d-calculator" class="view hidden">
+            <h1 class="text-3xl font-bold text-center text-white mb-4">3D Calculator</h1>
+            <p class="text-center text-gray-400 mb-4">Calculate surface area & volume.</p>
+            <div class="flex flex-col gap-3">
+                
+                <!-- Shape Selection -->
+                <select id="shape-select" class="p-4 rounded-xl bg-gray-700 text-white text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                    <option value="cube">Cube</option>
+                    <option value="cuboid">Cuboid</option>
+                    <option value="cylinder">Cylinder</option>
+                    <option value="cone">Cone</option>
+                    <option value="sphere">Sphere</option>
+                    <option value="triangular-prism">Triangular Prism</option>
+                    <option value="pyramid">Pyramid (Square Base)</option>
+                </select>
+
+                <!-- Input Fields for Different Shapes -->
+                <div id="cube-inputs" class="input-group">
+                    <input type="number" id="cube-side" placeholder="Side Length (a)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                </div>
+
+                <div id="cuboid-inputs" class="input-group hidden">
+                    <input type="number" id="cuboid-length" placeholder="Length (l)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold mb-3 focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                    <input type="number" id="cuboid-width" placeholder="Width (w)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold mb-3 focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                    <input type="number" id="cuboid-height" placeholder="Height (h)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                </div>
+
+                <div id="cylinder-inputs" class="input-group hidden">
+                    <input type="number" id="cylinder-radius" placeholder="Radius (r)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold mb-3 focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                    <input type="number" id="cylinder-height" placeholder="Height (h)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                </div>
+                
+                <div id="cone-inputs" class="input-group hidden">
+                    <input type="number" id="cone-radius" placeholder="Radius (r)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold mb-3 focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                    <input type="number" id="cone-height" placeholder="Height (h)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold mb-3 focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                    <input type="number" id="cone-slant" placeholder="Slant Height (s)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                </div>
+
+                <div id="sphere-inputs" class="input-group hidden">
+                    <input type="number" id="sphere-radius" placeholder="Radius (r)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                </div>
+
+                <div id="triangular-prism-inputs" class="input-group hidden">
+                    <input type="number" id="tri-b" placeholder="Base Side (b)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold mb-3 focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                    <input type="number" id="tri-h" placeholder="Triangle Height ($h_t$)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold mb-3 focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                    <input type="number" id="tri-l" placeholder="Prism Length (l)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                </div>
+
+                <div id="pyramid-inputs" class="input-group hidden">
+                    <input type="number" id="pyr-b" placeholder="Base Side (b)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold mb-3 focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                    <input type="number" id="pyr-h" placeholder="Pyramid Height ($h_p$)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold mb-3 focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                    <input type="number" id="pyr-hs" placeholder="Slant Height ($h_s$)" class="p-4 rounded-xl bg-gray-700 text-white placeholder-gray-400 text-xl font-bold focus:outline-none focus:ring-2 primary-focus-ring transition-colors duration-300 ease-in-out">
+                </div>
+                
+                <button id="calc-3d-btn" class="btn primary-btn text-white rounded-xl py-4 text-2xl font-semibold transition-all shadow-md active:scale-95 transform">Calculate</button>
+
+                <canvas id="3d-canvas" class="bg-gray-700 rounded-xl mt-4 border-2 border-dashed border-gray-600" width="280" height="200"></canvas>
+
+                <div id="3d-result" class="bg-gray-700 text-white text-lg py-4 px-4 rounded-xl shadow-inner mt-4 transition-colors duration-300 ease-in-out">
+                    <h3 class="font-bold text-xl mb-2">Results:</h3>
+                    <p id="3d-surface-area">Surface Area: -</p>
+                    <p id="3d-lateral-area">Lateral Surface Area: -</p>
+                    <p id="3d-volume">Volume: -</p>
+                </div>
+                
+                <button class="back-btn btn secondary-btn text-white rounded-xl py-4 text-xl font-semibold transition-all shadow-md active:scale-95 transform mt-4">Back to Menu</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer for the whole page -->
+    <footer class="fixed bottom-0 left-0 w-full text-center p-4 bg-blue-400 text-white text-sm transition-colors duration-300 ease-in-out">
+        by Varish
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const views = document.querySelectorAll('.view');
+            const menuButtons = document.querySelectorAll('.menu-btn');
+            const backButtons = document.querySelectorAll('.back-btn');
+
+            // --- View Navigation Logic ---
+            const showView = (viewId) => {
+                views.forEach(view => {
+                    view.classList.add('hidden');
+                });
+                document.getElementById(viewId).classList.remove('hidden');
+            };
+
+            menuButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    showView(button.getAttribute('data-target'));
+                });
+            });
+
+            backButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    showView('main-menu');
+                });
+            });
+
+            // --- Theme Customization Logic ---
+            const themeBtn = document.getElementById('theme-btn');
+            const themeMenu = document.getElementById('theme-menu');
+            const themeSwatches = document.querySelectorAll('.theme-swatch');
+
+            const themes = {
+                blue: {
+                    bodyBg: 'bg-gray-900',
+                    cardBg: 'bg-gray-800',
+                    primaryBtn: 'bg-blue-600 hover:bg-blue-500',
+                    secondaryBtn: 'bg-gray-600 hover:bg-gray-500',
+                    tertiaryBtn: 'bg-red-500 hover:bg-red-400',
+                    quaternaryBtn: 'bg-orange-500 hover:bg-orange-400',
+                    displayBtn: 'bg-gray-700 hover:bg-gray-600',
+                    displayBg: 'bg-gray-700',
+                    footerBg: 'bg-blue-400',
+                    ring: 'focus:ring-blue-500',
+                },
+                red: {
+                    bodyBg: 'bg-red-900',
+                    cardBg: 'bg-red-800',
+                    primaryBtn: 'bg-red-600 hover:bg-red-500',
+                    secondaryBtn: 'bg-red-600 hover:bg-red-500',
+                    tertiaryBtn: 'bg-gray-500 hover:bg-gray-400',
+                    quaternaryBtn: 'bg-red-400 hover:bg-red-300',
+                    displayBtn: 'bg-red-700 hover:bg-red-600',
+                    displayBg: 'bg-red-700',
+                    footerBg: 'bg-red-600',
+                    ring: 'focus:ring-red-500',
+                },
+                green: {
+                    bodyBg: 'bg-green-900',
+                    cardBg: 'bg-green-800',
+                    primaryBtn: 'bg-green-600 hover:bg-green-500',
+                    secondaryBtn: 'bg-green-600 hover:bg-green-500',
+                    tertiaryBtn: 'bg-gray-500 hover:bg-gray-400',
+                    quaternaryBtn: 'bg-green-400 hover:bg-green-300',
+                    displayBtn: 'bg-green-700 hover:bg-green-600',
+                    displayBg: 'bg-green-700',
+                    footerBg: 'bg-green-600',
+                    ring: 'focus:ring-green-500',
+                },
+                yellow: {
+                    bodyBg: 'bg-yellow-900',
+                    cardBg: 'bg-yellow-800',
+                    primaryBtn: 'bg-yellow-600 hover:bg-yellow-500',
+                    secondaryBtn: 'bg-yellow-600 hover:bg-yellow-500',
+                    tertiaryBtn: 'bg-gray-500 hover:bg-gray-400',
+                    quaternaryBtn: 'bg-yellow-400 hover:bg-yellow-300',
+                    displayBtn: 'bg-yellow-700 hover:bg-yellow-600',
+                    displayBg: 'bg-yellow-700',
+                    footerBg: 'bg-yellow-600',
+                    ring: 'focus:ring-yellow-500',
+                },
+                purple: {
+                    bodyBg: 'bg-purple-900',
+                    cardBg: 'bg-purple-800',
+                    primaryBtn: 'bg-purple-600 hover:bg-purple-500',
+                    secondaryBtn: 'bg-purple-600 hover:bg-purple-500',
+                    tertiaryBtn: 'bg-gray-500 hover:bg-gray-400',
+                    quaternaryBtn: 'bg-purple-400 hover:bg-purple-300',
+                    displayBtn: 'bg-purple-700 hover:bg-purple-600',
+                    displayBg: 'bg-purple-700',
+                    footerBg: 'bg-purple-600',
+                    ring: 'focus:ring-purple-500',
+                },
+                pink: {
+                    bodyBg: 'bg-pink-900',
+                    cardBg: 'bg-pink-800',
+                    primaryBtn: 'bg-pink-600 hover:bg-pink-500',
+                    secondaryBtn: 'bg-pink-600 hover:bg-pink-500',
+                    tertiaryBtn: 'bg-gray-500 hover:bg-gray-400',
+                    quaternaryBtn: 'bg-pink-400 hover:bg-pink-300',
+                    displayBtn: 'bg-pink-700 hover:bg-pink-600',
+                    displayBg: 'bg-pink-700',
+                    footerBg: 'bg-pink-600',
+                    ring: 'focus:ring-pink-500',
+                },
+                teal: {
+                    bodyBg: 'bg-teal-900',
+                    cardBg: 'bg-teal-800',
+                    primaryBtn: 'bg-teal-600 hover:bg-teal-500',
+                    secondaryBtn: 'bg-teal-600 hover:bg-teal-500',
+                    tertiaryBtn: 'bg-gray-500 hover:bg-gray-400',
+                    quaternaryBtn: 'bg-teal-400 hover:bg-teal-300',
+                    displayBtn: 'bg-teal-700 hover:bg-teal-600',
+                    displayBg: 'bg-teal-700',
+                    footerBg: 'bg-teal-600',
+                    ring: 'focus:ring-teal-500',
+                },
+                orange: {
+                    bodyBg: 'bg-orange-900',
+                    cardBg: 'bg-orange-800',
+                    primaryBtn: 'bg-orange-600 hover:bg-orange-500',
+                    secondaryBtn: 'bg-orange-600 hover:bg-orange-500',
+                    tertiaryBtn: 'bg-gray-500 hover:bg-gray-400',
+                    quaternaryBtn: 'bg-orange-400 hover:bg-orange-300',
+                    displayBtn: 'bg-orange-700 hover:bg-orange-600',
+                    displayBg: 'bg-orange-700',
+                    footerBg: 'bg-orange-600',
+                    ring: 'focus:ring-orange-500',
+                },
+                // New Multi-Color Themes
+                mustard: {
+                    bodyBg: 'bg-yellow-800',
+                    cardBg: 'bg-yellow-700',
+                    primaryBtn: 'bg-red-600 hover:bg-red-500',
+                    secondaryBtn: 'bg-orange-600 hover:bg-orange-500',
+                    tertiaryBtn: 'bg-red-500 hover:bg-red-400',
+                    quaternaryBtn: 'bg-yellow-600 hover:bg-yellow-500',
+                    displayBtn: 'bg-orange-700 hover:bg-orange-600',
+                    displayBg: 'bg-yellow-900',
+                    footerBg: 'bg-yellow-600',
+                    ring: 'focus:ring-orange-500',
+                },
+                ocean: {
+                    bodyBg: 'bg-blue-900',
+                    cardBg: 'bg-blue-800',
+                    primaryBtn: 'bg-teal-600 hover:bg-teal-500',
+                    secondaryBtn: 'bg-gray-600 hover:bg-gray-500',
+                    tertiaryBtn: 'bg-blue-400 hover:bg-blue-300',
+                    quaternaryBtn: 'bg-green-500 hover:bg-green-400',
+                    displayBtn: 'bg-teal-700 hover:bg-teal-600',
+                    displayBg: 'bg-blue-950',
+                    footerBg: 'bg-teal-400',
+                    ring: 'focus:ring-blue-500',
+                },
+                sunset: {
+                    bodyBg: 'bg-purple-900',
+                    cardBg: 'bg-purple-800',
+                    primaryBtn: 'bg-orange-600 hover:bg-orange-500',
+                    secondaryBtn: 'bg-purple-600 hover:bg-purple-500',
+                    tertiaryBtn: 'bg-pink-500 hover:bg-pink-400',
+                    quaternaryBtn: 'bg-orange-400 hover:bg-orange-300',
+                    displayBtn: 'bg-pink-700 hover:bg-pink-600',
+                    displayBg: 'bg-purple-950',
+                    footerBg: 'bg-pink-400',
+                    ring: 'focus:ring-orange-500',
+                },
+                forest: {
+                    bodyBg: 'bg-green-950',
+                    cardBg: 'bg-green-900',
+                    primaryBtn: 'bg-lime-600 hover:bg-lime-500',
+                    secondaryBtn: 'bg-gray-600 hover:bg-gray-500',
+                    tertiaryBtn: 'bg-green-700 hover:bg-green-600',
+                    quaternaryBtn: 'bg-lime-400 hover:bg-lime-300',
+                    displayBtn: 'bg-green-800 hover:bg-green-700',
+                    displayBg: 'bg-green-900',
+                    footerBg: 'bg-lime-600',
+                    ring: 'focus:ring-green-500',
+                },
+                // More New Multi-Color Themes
+                monochrome: {
+                    bodyBg: 'bg-black',
+                    cardBg: 'bg-gray-900',
+                    primaryBtn: 'bg-white text-black hover:bg-gray-200',
+                    secondaryBtn: 'bg-gray-700 hover:bg-gray-600',
+                    tertiaryBtn: 'bg-gray-600 hover:bg-gray-500',
+                    quaternaryBtn: 'bg-gray-800 hover:bg-gray-700',
+                    displayBtn: 'bg-gray-800 hover:bg-gray-700',
+                    displayBg: 'bg-gray-800',
+                    footerBg: 'bg-gray-700',
+                    ring: 'focus:ring-white',
+                },
+                vintage: {
+                    bodyBg: 'bg-stone-800',
+                    cardBg: 'bg-stone-700',
+                    primaryBtn: 'bg-yellow-700 hover:bg-yellow-600',
+                    secondaryBtn: 'bg-stone-600 hover:bg-stone-500',
+                    tertiaryBtn: 'bg-red-800 hover:bg-red-700',
+                    quaternaryBtn: 'bg-orange-800 hover:bg-orange-700',
+                    displayBtn: 'bg-stone-600 hover:bg-stone-500',
+                    displayBg: 'bg-stone-600',
+                    footerBg: 'bg-yellow-800',
+                    ring: 'focus:ring-yellow-700',
+                },
+                tropical: {
+                    bodyBg: 'bg-lime-900',
+                    cardBg: 'bg-lime-800',
+                    primaryBtn: 'bg-teal-500 hover:bg-teal-400',
+                    secondaryBtn: 'bg-green-500 hover:bg-green-400',
+                    tertiaryBtn: 'bg-fuchsia-500 hover:bg-fuchsia-400',
+                    quaternaryBtn: 'bg-yellow-400 hover:bg-yellow-300',
+                    displayBtn: 'bg-lime-700 hover:bg-lime-600',
+                    displayBg: 'bg-lime-700',
+                    footerBg: 'bg-teal-500',
+                    ring: 'focus:ring-teal-500',
+                },
+                magma: {
+                    bodyBg: 'bg-red-950',
+                    cardBg: 'bg-red-900',
+                    primaryBtn: 'bg-red-600 hover:bg-red-500',
+                    secondaryBtn: 'bg-gray-800 hover:bg-gray-700',
+                    tertiaryBtn: 'bg-red-700 hover:bg-red-600',
+                    quaternaryBtn: 'bg-orange-600 hover:bg-orange-500',
+                    displayBtn: 'bg-black hover:bg-gray-900',
+                    displayBg: 'bg-black',
+                    footerBg: 'bg-orange-500',
+                    ring: 'focus:ring-red-600',
+                },
+            };
+
+            const applyTheme = (themeName) => {
+                const theme = themes[themeName];
+                const body = document.body;
+                const container = document.querySelector('.calculator-container');
+                const primaryButtons = document.querySelectorAll('.primary-btn');
+                const secondaryButtons = document.querySelectorAll('.secondary-btn');
+                const tertiaryButtons = document.querySelectorAll('.tertiary-btn');
+                const quaternaryButtons = document.querySelectorAll('.quaternary-btn');
+                const displayButtons = document.querySelectorAll('.display-btn');
+                const displayBg = document.getElementById('basic-display');
+                const expDisplayBg = document.getElementById('exp-display');
+                const algebraResultBg = document.getElementById('algebra-result');
+                const proportionResultBg = document.getElementById('proportion-result');
+                const kResultBg = document.getElementById('k-result');
+                const numSystemResultBg = document.getElementById('num-system-result');
+                const footer = document.querySelector('footer');
+                const inputs = document.querySelectorAll('input');
+
+                // Remove previous theme classes
+                Object.values(themes).forEach(t => {
+                    body.classList.remove(t.bodyBg);
+                    container.classList.remove(t.cardBg);
+                    footer.classList.remove(t.footerBg);
+                    primaryButtons.forEach(btn => btn.classList.remove(...t.primaryBtn.split(' ')));
+                    secondaryButtons.forEach(btn => btn.classList.remove(...t.secondaryBtn.split(' ')));
+                    tertiaryButtons.forEach(btn => btn.classList.remove(...t.tertiaryBtn.split(' ')));
+                    quaternaryButtons.forEach(btn => btn.classList.remove(...t.quaternaryBtn.split(' ')));
+                    displayButtons.forEach(btn => btn.classList.remove(...t.displayBtn.split(' ')));
+                    displayBg.classList.remove(t.displayBg);
+                    expDisplayBg.classList.remove(t.displayBg);
+                    algebraResultBg.classList.remove(t.displayBg);
+                    proportionResultBg.classList.remove(t.displayBg);
+                    kResultBg.classList.remove(t.displayBg);
+                    numSystemResultBg.classList.remove(t.displayBg);
+                    inputs.forEach(input => input.classList.remove(t.displayBg, t.ring));
+                });
+
+                // Add new theme classes
+                body.classList.add(theme.bodyBg);
+                container.classList.add(theme.cardBg);
+                footer.classList.add(theme.footerBg);
+                primaryButtons.forEach(btn => btn.classList.add(...theme.primaryBtn.split(' ')));
+                secondaryButtons.forEach(btn => btn.classList.add(...theme.secondaryBtn.split(' ')));
+                tertiaryButtons.forEach(btn => btn.classList.add(...theme.tertiaryBtn.split(' ')));
+                quaternaryButtons.forEach(btn => btn.classList.add(...theme.quaternaryBtn.split(' ')));
+                displayButtons.forEach(btn => btn.classList.add(...theme.displayBtn.split(' ')));
+                displayBg.classList.add(theme.displayBg);
+                expDisplayBg.classList.add(theme.displayBg);
+                algebraResultBg.classList.add(theme.displayBg);
+                proportionResultBg.classList.add(theme.displayBg);
+                kResultBg.classList.add(theme.displayBg);
+                numSystemResultBg.classList.add(theme.displayBg);
+                inputs.forEach(input => input.classList.add(theme.displayBg, theme.ring));
+            
+                // Update active state on swatches
+                themeSwatches.forEach(swatch => {
+                    if (swatch.dataset.theme === themeName) {
+                        swatch.classList.add('active');
+                    } else {
+                        swatch.classList.remove('active');
+                    }
+                });
+
+                body.dataset.theme = themeName;
+            };
+
+            themeBtn.addEventListener('click', () => {
+                themeMenu.classList.toggle('hidden');
+                themeMenu.classList.toggle('visible');
+            });
+
+            themeSwatches.forEach(swatch => {
+                swatch.addEventListener('click', (e) => {
+                    const themeName = e.target.dataset.theme;
+                    applyTheme(themeName);
+                });
+            });
+            applyTheme('blue'); // Set initial theme
+
+            // --- Basic Operations Calculator Logic ---
+            const basicDisplay = document.getElementById('basic-display');
+            const basicPrevExpression = document.getElementById('basic-prev-expression');
+            const basicButtons = document.querySelectorAll('.basic-btn');
+            let basicExpression = '';
+
+            basicButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const value = button.getAttribute('data-value');
+                    if (value === 'C') {
+                        basicExpression = '';
+                        basicDisplay.textContent = '0';
+                        basicPrevExpression.textContent = '';
+                        return;
+                    }
+                    if (value === '=') {
+                        if (basicExpression === '') return;
+                        basicPrevExpression.textContent = basicExpression + ' =';
+                        try {
+                            // Check for letters before evaluation
+                            if (/[a-zA-Z]/.test(basicExpression)) {
+                                basicDisplay.textContent = 'Enter a number error';
+                                basicExpression = '';
+                                return;
+                            }
+                            const result = eval(basicExpression);
+                            if (!isFinite(result) || isNaN(result)) {
+                                basicDisplay.textContent = 'Error';
+                                basicExpression = '';
+                            } else {
+                                basicDisplay.textContent = result;
+                                basicExpression = String(result);
+                            }
+                        } catch (error) {
+                            basicDisplay.textContent = 'Error';
+                            basicExpression = '';
+                        }
+                        return;
+                    }
+                    
+                    basicExpression += value;
+                    basicDisplay.textContent = basicExpression;
+                });
+            });
+
+            // --- Exponents & Roots Calculator Logic ---
+            const expDisplay = document.getElementById('exp-display');
+            const expPrevExpression = document.getElementById('exp-prev-expression');
+            const baseInput = document.getElementById('base-input');
+            const powerInput = document.getElementById('power-input');
+            const numberInputRoot = document.getElementById('number-input-root');
+            const rootInput = document.getElementById('root-input');
+            const calcExpBtn = document.getElementById('calc-exp-btn');
+            const calcNthRootBtn = document.getElementById('calc-nth-root-btn');
+
+            calcExpBtn.addEventListener('click', () => {
+                const base = parseFloat(baseInput.value);
+                const power = parseFloat(powerInput.value);
+                if (!isNaN(base) && !isNaN(power)) {
+                    const result = Math.pow(base, power);
+                    expPrevExpression.textContent = `${base}^${power}`;
+                    expDisplay.textContent = result;
+                } else {
+                    expDisplay.textContent = 'Invalid Input';
+                }
+            });
+
+            calcNthRootBtn.addEventListener('click', () => {
+                const number = parseFloat(numberInputRoot.value);
+                const root = parseFloat(rootInput.value);
+                if (!isNaN(number) && !isNaN(root) && root !== 0) {
+                    const result = Math.pow(number, 1 / root);
+                    // Round the result to handle floating-point inaccuracies
+                    const roundedResult = Math.round(result * 1e10) / 1e10; 
+                    expPrevExpression.textContent = `(${root})√${number}`;
+                    expDisplay.textContent = roundedResult;
+                } else {
+                    expDisplay.textContent = 'Invalid Input';
+                }
+            });
+
+            // --- Simple Algebra Solver Logic ---
+            const algebraInput = document.getElementById('algebra-input');
+            const solveAlgebraBtn = document.getElementById('solve-algebra-btn');
+            const algebraResult = document.getElementById('algebra-result');
+
+            solveAlgebraBtn.addEventListener('click', () => {
+                const equation = algebraInput.value.replace(/\s/g, ''); // Remove all whitespace
+                const parts = equation.split('=');
+                if (parts.length !== 2) {
+                    algebraResult.textContent = 'Result: Invalid format';
+                    return;
+                }
+                
+                let leftSide = parts[0];
+                const rightSide = parseFloat(parts[1]);
+                let coefficient = 0;
+                let constant = 0;
+
+                // Find the variable and its coefficient
+                const variableMatch = leftSide.match(/[a-zA-Z]/);
+                if (!variableMatch) {
+                    algebraResult.textContent = 'Result: No variable found';
+                    return;
+                }
+                const variable = variableMatch[0];
+                const coeffRegex = new RegExp(`(-?\\d*\\.?\\d*)${variable}`, 'i');
+                const coeffMatch = leftSide.match(coeffRegex);
+
+                if (coeffMatch) {
+                    let coeffStr = coeffMatch[1];
+                    if (coeffStr === '-') {
+                        coefficient = -1;
+                    } else if (coeffStr === '' || coeffStr === '+') {
+                        coefficient = 1;
+                    } else {
+                        coefficient = parseFloat(coeffStr);
+                    }
+                    // Remove the variable term to find the constant
+                    leftSide = leftSide.replace(coeffMatch[0], '');
+                }
+                
+                // Handle cases with a constant
+                const constMatch = leftSide.match(/(-?\d+\.?\d*)/);
+                if (constMatch) {
+                    constant = parseFloat(constMatch[0]);
+                }
+
+                if (coefficient !== 0) {
+                    const finalConstant = rightSide - constant;
+                    const result = finalConstant / coefficient;
+                    algebraResult.textContent = `Result: ${variable} = ${result}`;
+                } else {
+                    algebraResult.textContent = 'Result: Cannot solve for variable';
+                }
+            });
+
+            // --- Proportions Calculator Logic ---
+            const propAInput = document.getElementById('prop-a-input');
+            const propBInput = document.getElementById('prop-b-input');
+            const propCInput = document.getElementById('prop-c-input');
+            const propDInput = document.getElementById('prop-d-input');
+            const calcDirectBtn = document.getElementById('calc-direct-btn');
+            const calcInverseBtn = document.getElementById('calc-inverse-btn');
+            const proportionResult = document.getElementById('proportion-result');
+
+            calcDirectBtn.addEventListener('click', () => {
+                const a = parseFloat(propAInput.value);
+                const b = parseFloat(propBInput.value);
+                const c = parseFloat(propCInput.value);
+
+                if (!isNaN(a) && !isNaN(b) && !isNaN(c) && a !== 0) {
+                    const result = (c * b) / a;
+                    proportionResult.textContent = `Result: ${result}`;
+                } else {
+                    proportionResult.textContent = 'Result: Invalid Input';
+                }
+            });
+
+            calcInverseBtn.addEventListener('click', () => {
+                const a = parseFloat(propAInput.value);
+                const b = parseFloat(propBInput.value);
+                const c = parseFloat(propCInput.value);
+
+                if (!isNaN(a) && !isNaN(b) && !isNaN(c) && c !== 0) {
+                    const result = (a * b) / c;
+                    proportionResult.textContent = `Result: ${result}`;
+                } else {
+                    proportionResult.textContent = 'Result: Invalid Input';
+                }
+            });
+
+            const kXInput = document.getElementById('k-x-input');
+            const kYInput = document.getElementById('k-y-input');
+            const calcKDirectBtn = document.getElementById('calc-k-direct-btn');
+            const calcKInverseBtn = document.getElementById('calc-k-inverse-btn');
+            const kResult = document.getElementById('k-result');
+
+            calcKDirectBtn.addEventListener('click', () => {
+                const x = parseFloat(kXInput.value);
+                const y = parseFloat(kYInput.value);
+
+                if (!isNaN(x) && !isNaN(y) && x !== 0) {
+                    const k = y / x;
+                    kResult.textContent = `Result: k = ${k}`;
+                } else {
+                    kResult.textContent = 'Result: Invalid Input';
+                }
+            });
+
+            calcKInverseBtn.addEventListener('click', () => {
+                const x = parseFloat(kXInput.value);
+                const y = parseFloat(kYInput.value);
+
+                if (!isNaN(x) && !isNaN(y)) {
+                    const k = x * y;
+                    kResult.textContent = 'Result: $k = ' + k + '$';
+                } else {
+                    kResult.textContent = 'Result: Invalid Input';
+                }
+            });
+
+            // --- Number Systems Logic ---
+            const numSystemInput = document.getElementById('num-system-input');
+            const classifyNumBtn = document.getElementById('classify-num-btn');
+            const isNatural = document.getElementById('is-natural');
+            const isWhole = document.getElementById('is-whole');
+            const isInteger = document.getElementById('is-integer');
+            const isRational = document.getElementById('is-rational');
+            const isIrrational = document.getElementById('is-irrational');
+
+            classifyNumBtn.addEventListener('click', () => {
+                const val = numSystemInput.value.trim();
+                let num;
+                // Use a try-catch to handle more complex inputs like 'Math.PI'
+                try {
+                    num = eval(val);
+                } catch (e) {
+                    num = parseFloat(val);
+                }
+
+                // Hide all previous results
+                isNatural.classList.add('hidden');
+                isWhole.classList.add('hidden');
+                isInteger.classList.add('hidden');
+                isRational.classList.add('hidden');
+                isIrrational.classList.add('hidden');
+
+                if (isNaN(num)) {
+                    // Special case for Pi
+                    if (val.toLowerCase() === 'pi' || val.toLowerCase() === 'π') {
+                        isIrrational.classList.remove('hidden');
+                        return;
+                    }
+                    numSystemResult.innerHTML = '<h3 class="font-bold text-xl mb-2">Classification:</h3><ul class="list-disc list-inside space-y-1"><li>Invalid Input</li><li>All numbers are **Real Numbers**</li></ul>';
+                    return;
+                }
+
+                // Check for irrational numbers like sqrt(2) or pi
+                if (val.toLowerCase().includes('sqrt(2)') || val.toLowerCase().includes('π') || val.toLowerCase() === 'pi') {
+                    isIrrational.classList.remove('hidden');
+                } else if (num % 1 === 0) { // Check if it's an integer
+                    isInteger.classList.remove('hidden');
+                    isRational.classList.remove('hidden');
+                    if (num >= 0) { // Check if it's a whole number
+                        isWhole.classList.remove('hidden');
+                        if (num > 0) { // Check if it's a natural number
+                            isNatural.classList.remove('hidden');
+                        }
+                    }
+                } else { // It's not an integer, so it's a Rational or Irrational number
+                    // This is a simple check for rational numbers. A more robust check would involve continued fractions or checking if the decimal is repeating/terminating
+                    isRational.classList.remove('hidden');
+                }
+            });
+
+            // --- 3D Calculator Logic ---
+            const shapeSelect = document.getElementById('shape-select');
+            const inputGroups = document.querySelectorAll('.input-group');
+            const calc3dBtn = document.getElementById('calc-3d-btn');
+            const surfaceAreaEl = document.getElementById('3d-surface-area');
+            const lateralAreaEl = document.getElementById('3d-lateral-area');
+            const volumeEl = document.getElementById('3d-volume');
+            const canvas = document.getElementById('3d-canvas');
+            const ctx = canvas.getContext('2d');
+
+            const showInputs = (shape) => {
+                inputGroups.forEach(group => group.classList.add('hidden'));
+                const inputsToShow = document.getElementById(`${shape}-inputs`);
+                if (inputsToShow) {
+                    inputsToShow.classList.remove('hidden');
+                }
+            };
+
+            shapeSelect.addEventListener('change', (e) => {
+                showInputs(e.target.value);
+            });
+
+            const drawShape = (shape, params) => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                
+                const w = canvas.width;
+                const h = canvas.height;
+                const centerX = w / 2;
+                const centerY = h / 2;
+
+                if (shape === 'cube') {
+                    const side = params.side * 20; // Scale for drawing
+                    // Front face
+                    ctx.strokeRect(centerX - side / 2, centerY - side / 2, side, side);
+                    // Back face
+                    ctx.strokeRect(centerX - side / 4, centerY - side / 4, side, side);
+                    // Connectors
+                    ctx.beginPath();
+                    ctx.moveTo(centerX - side / 2, centerY - side / 2);
+                    ctx.lineTo(centerX - side / 4, centerY - side / 4);
+                    ctx.moveTo(centerX + side / 2, centerY - side / 2);
+                    ctx.lineTo(centerX + side / 4, centerY - side / 4);
+                    ctx.moveTo(centerX - side / 2, centerY + side / 2);
+                    ctx.lineTo(centerX - side / 4, centerY + side / 4);
+                    ctx.moveTo(centerX + side / 2, centerY + side / 2);
+                    ctx.lineTo(centerX + side / 4, centerY + side / 4);
+                    ctx.stroke();
+
+                } else if (shape === 'cuboid') {
+                    const l = params.l * 10;
+                    const w = params.w * 10;
+                    const h = params.h * 10;
+                    // Front face
+                    ctx.strokeRect(centerX - l / 2, centerY - h / 2, l, h);
+                    // Back face
+                    ctx.strokeRect(centerX - l / 2 + w/2, centerY - h / 2 - w/4, l, h);
+                    // Connectors
+                    ctx.beginPath();
+                    ctx.moveTo(centerX - l / 2, centerY - h / 2);
+                    ctx.lineTo(centerX - l / 2 + w/2, centerY - h / 2 - w/4);
+                    ctx.moveTo(centerX + l / 2, centerY - h / 2);
+                    ctx.lineTo(centerX + l / 2 + w/2, centerY - h / 2 - w/4);
+                    ctx.moveTo(centerX - l / 2, centerY + h / 2);
+                    ctx.lineTo(centerX - l / 2 + w/2, centerY + h / 2 - w/4);
+                    ctx.moveTo(centerX + l / 2, centerY + h / 2);
+                    ctx.lineTo(centerX + l / 2 + w/2, centerY + h / 2 - w/4);
+                    ctx.stroke();
+
+                } else if (shape === 'cylinder') {
+                    const r = params.r * 15;
+                    const h = params.h * 15;
+                    // Top ellipse
+                    ctx.beginPath();
+                    ctx.ellipse(centerX, centerY - h / 2, r, r / 2, 0, 0, 2 * Math.PI);
+                    ctx.stroke();
+                    ctx.fill();
+                    // Bottom ellipse
+                    ctx.beginPath();
+                    ctx.ellipse(centerX, centerY + h / 2, r, r / 2, 0, 0, 2 * Math.PI);
+                    ctx.stroke();
+                    // Sides
+                    ctx.beginPath();
+                    ctx.moveTo(centerX - r, centerY - h / 2);
+                    ctx.lineTo(centerX - r, centerY + h / 2);
+                    ctx.moveTo(centerX + r, centerY - h / 2);
+                    ctx.lineTo(centerX + r, centerY + h / 2);
+                    ctx.stroke();
+
+                } else if (shape === 'cone') {
+                    const r = params.r * 15;
+                    const h = params.h * 15;
+                    // Base ellipse
+                    ctx.beginPath();
+                    ctx.ellipse(centerX, centerY + h / 2, r, r / 2, 0, 0, 2 * Math.PI);
+                    ctx.stroke();
+                    ctx.fill();
+                    // Sides
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY - h / 2);
+                    ctx.lineTo(centerX - r, centerY + h / 2);
+                    ctx.lineTo(centerX + r, centerY + h / 2);
+                    ctx.lineTo(centerX, centerY - h / 2);
+                    ctx.stroke();
+
+                } else if (shape === 'sphere') {
+                    const r = params.r * 20;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, r, 0, 2 * Math.PI);
+                    ctx.stroke();
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(centerX, centerY, r, r/2, 0, 0, 2*Math.PI);
+                    ctx.stroke();
+                } else if (shape === 'triangular-prism') {
+                    const b = params.b * 10;
+                    const ht = params.ht * 10;
+                    const l = params.l * 10;
+                    
+                    const triHeight = ht;
+                    const triHalfBase = b / 2;
+                    
+                    // Front face triangle
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY - ht/2);
+                    ctx.lineTo(centerX - triHalfBase, centerY + ht/2);
+                    ctx.lineTo(centerX + triHalfBase, centerY + ht/2);
+                    ctx.closePath();
+                    ctx.stroke();
+                    
+                    // Back face triangle (shifted)
+                    ctx.beginPath();
+                    ctx.moveTo(centerX - l/4, centerY - ht/2 - l/8);
+                    ctx.lineTo(centerX - triHalfBase - l/4, centerY + ht/2 - l/8);
+                    ctx.lineTo(centerX + triHalfBase - l/4, centerY + ht/2 - l/8);
+                    ctx.closePath();
+                    ctx.stroke();
+                    
+                    // Connecting lines
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY - ht/2);
+                    ctx.lineTo(centerX - l/4, centerY - ht/2 - l/8);
+                    
+                    ctx.moveTo(centerX - triHalfBase, centerY + ht/2);
+                    ctx.lineTo(centerX - triHalfBase - l/4, centerY + ht/2 - l/8);
+                    
+                    ctx.moveTo(centerX + triHalfBase, centerY + ht/2);
+                    ctx.lineTo(centerX + triHalfBase - l/4, centerY + ht/2 - l/8);
+                    ctx.stroke();
+                } else if (shape === 'pyramid') {
+                    const b = params.b * 10;
+                    const h = params.h * 10;
+                    const apothem = Math.sqrt(Math.pow(h, 2) + Math.pow(b/2, 2));
+
+                    // Base (square)
+                    ctx.strokeRect(centerX - b/2, centerY, b, b);
+                    
+                    // Apex
+                    const apexY = centerY - h;
+                    
+                    // Connecting lines from corners to apex
+                    ctx.beginPath();
+                    ctx.moveTo(centerX - b/2, centerY);
+                    ctx.lineTo(centerX, apexY);
+                    
+                    ctx.moveTo(centerX + b/2, centerY);
+                    ctx.lineTo(centerX, apexY);
+                    
+                    ctx.moveTo(centerX + b/2, centerY + b);
+                    ctx.lineTo(centerX, apexY);
+
+                    ctx.moveTo(centerX - b/2, centerY + b);
+                    ctx.lineTo(centerX, apexY);
+                    ctx.stroke();
+                }
+            };
+
+            calc3dBtn.addEventListener('click', () => {
+                const shape = shapeSelect.value;
+                let sa = 0, lsa = 0, vol = 0;
+                let params = {};
+
+                const round = (num) => Math.round(num * 100) / 100;
+
+                try {
+                    if (shape === 'cube') {
+                        const a = parseFloat(document.getElementById('cube-side').value);
+                        if (isNaN(a)) throw new Error("Invalid input");
+                        sa = 6 * Math.pow(a, 2);
+                        lsa = 4 * Math.pow(a, 2);
+                        vol = Math.pow(a, 3);
+                        params = { side: a };
+                    } else if (shape === 'cuboid') {
+                        const l = parseFloat(document.getElementById('cuboid-length').value);
+                        const w = parseFloat(document.getElementById('cuboid-width').value);
+                        const h = parseFloat(document.getElementById('cuboid-height').value);
+                        if (isNaN(l) || isNaN(w) || isNaN(h)) throw new Error("Invalid input");
+                        sa = 2 * (l * w + l * h + w * h);
+                        lsa = 2 * h * (l + w);
+                        vol = l * w * h;
+                        params = { l, w, h };
+                    } else if (shape === 'cylinder') {
+                        const r = parseFloat(document.getElementById('cylinder-radius').value);
+                        const h = parseFloat(document.getElementById('cylinder-height').value);
+                        if (isNaN(r) || isNaN(h)) throw new Error("Invalid input");
+                        sa = 2 * Math.PI * r * (r + h);
+                        lsa = 2 * Math.PI * r * h;
+                        vol = Math.PI * Math.pow(r, 2) * h;
+                        params = { r, h };
+                    } else if (shape === 'cone') {
+                        const r = parseFloat(document.getElementById('cone-radius').value);
+                        const h = parseFloat(document.getElementById('cone-height').value);
+                        const s = parseFloat(document.getElementById('cone-slant').value);
+                        if (isNaN(r) || isNaN(h) || isNaN(s)) throw new Error("Invalid input");
+                        sa = Math.PI * r * (r + s);
+                        lsa = Math.PI * r * s;
+                        vol = (1/3) * Math.PI * Math.pow(r, 2) * h;
+                        params = { r, h, s };
+                    } else if (shape === 'sphere') {
+                        const r = parseFloat(document.getElementById('sphere-radius').value);
+                        if (isNaN(r)) throw new Error("Invalid input");
+                        sa = 4 * Math.PI * Math.pow(r, 2);
+                        lsa = sa; // For a sphere, total and lateral surface area are the same
+                        vol = (4/3) * Math.PI * Math.pow(r, 3);
+                        params = { r };
+                    } else if (shape === 'triangular-prism') {
+                        const b = parseFloat(document.getElementById('tri-b').value);
+                        const ht = parseFloat(document.getElementById('tri-h').value);
+                        const l = parseFloat(document.getElementById('tri-l').value);
+                        if (isNaN(b) || isNaN(ht) || isNaN(l)) throw new Error("Invalid input");
+                        const side = Math.sqrt(Math.pow(b/2, 2) + Math.pow(ht, 2));
+                        const perimeter = b + 2 * side;
+                        sa = (b * ht) + (perimeter * l);
+                        lsa = perimeter * l;
+                        vol = (0.5 * b * ht) * l;
+                        params = { b, ht, l };
+                    } else if (shape === 'pyramid') {
+                        const b = parseFloat(document.getElementById('pyr-b').value);
+                        const hp = parseFloat(document.getElementById('pyr-h').value);
+                        const hs = parseFloat(document.getElementById('pyr-hs').value);
+                        if (isNaN(b) || isNaN(hp) || isNaN(hs)) throw new Error("Invalid input");
+                        sa = Math.pow(b, 2) + 2 * b * hs;
+                        lsa = 2 * b * hs;
+                        vol = (1/3) * Math.pow(b, 2) * hp;
+                        params = { b, hp, hs };
+                    }
+
+                    surfaceAreaEl.textContent = `Surface Area: ${round(sa)}`;
+                    lateralAreaEl.textContent = `Lateral Surface Area: ${round(lsa)}`;
+                    volumeEl.textContent = `Volume: ${round(vol)}`;
+                    
+                    drawShape(shape, params);
+
+                } catch (e) {
+                    surfaceAreaEl.textContent = `Surface Area: Invalid Input`;
+                    lateralAreaEl.textContent = `Lateral Surface Area: Invalid Input`;
+                    volumeEl.textContent = `Volume: Invalid Input`;
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            });
+
+            // Initial state for the 3D calculator
+            showInputs(shapeSelect.value);
+        });
+    </script>
+</body>
+</html>
